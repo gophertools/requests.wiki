@@ -4,7 +4,7 @@ How to do some common and uncommon tasks with requests!
 
 ## Sending various requests
 
-## GET response body as a string
+### GET response body as a string
 ```go
 var s string
 err := requests.
@@ -13,7 +13,7 @@ err := requests.
 	Fetch(context.Background())
 ```
 
-## POST raw bytes
+### POST raw bytes
 ```go
 err := requests.
 	URL("https://postman-echo.com/post").
@@ -22,24 +22,23 @@ err := requests.
 	Fetch(context.Background())
 ```
 
-## GET JSON object
+### GET JSON object
 ```go
-var post placeholder
+var data SomeDataType
 err := requests.
-	URL("https://jsonplaceholder.typicode.com").
-	Pathf("/posts/%d", 1).
-	ToJSON(&post).
+	URL("https://example.com/my-json").
+	ToJSON(&data).
 	Fetch(context.Background())
 ```
 
 ### POST JSON and parse JSON response
 ```go
-send := somedata()
-var receive sometype
+body := MyRequestType{}
+var resp MyResponseType
 err := requests.
-	URL("http://example.com").
-	BodyJSON(send).
-	ToJSON(&receive).
+	URL("https://example.com/my-json").
+	BodyJSON(&body).
+	ToJSON(&resp).
 	Fetch(context.Background())
 ```
 
@@ -55,6 +54,14 @@ err := requests.
 	Fetch(context.Background())
 ```
 
+### Save a file
+```go
+	err := requests.
+		URL("http://example.com").
+		ToFile("myfile.txt").
+		Fetch(context.Background())
+```
+
 ### Query parameters
 ```go
 var params postman
@@ -65,6 +72,10 @@ err := requests.
 	Fetch(context.Background())
 	// URL is https://example.com/get?a=1&b=3&c=4
 ```
+
+## Advanced techniques
+
+You can do almost anything by writing a requests.RoundTripFunc! Remember that the http.RoundTripper interface requires that you copy requests before modifying them. Other than that, the sky is the limit.
 
 ### Create and use custom transports
 
@@ -101,3 +112,4 @@ err := requests.
 	ToString(&s).
 	Fetch(ctx)
 ```
+

@@ -2,7 +2,7 @@
 
 How to do some common and uncommon tasks with requests!
 
-## Sending various requests
+## Basics
 
 ### GET response body as a string
 ```go
@@ -54,14 +54,6 @@ err := requests.
 	Fetch(context.Background())
 ```
 
-### Save a file
-```go
-	err := requests.
-		URL("http://example.com").
-		ToFile("myfile.txt").
-		Fetch(context.Background())
-```
-
 ### Query parameters
 ```go
 var params postman
@@ -73,12 +65,34 @@ err := requests.
 	// URL is https://example.com/get?a=1&b=3&c=4
 ```
 
+
+### Send or save a file
+```go
+// Save a file
+err := requests.
+	URL("http://example.com").
+	ToFile("myfile.txt").
+	Fetch(context.Background())
+
+// Send a file
+err := requests.
+	URL("http://example.com").
+	BodyFile("myfile.txt").
+	ContentType("text/plain").
+	Fetch(context.Background())
+```
+
 ## Advanced techniques
 
-You can do almost anything by writing a requests.RoundTripFunc! Remember that the http.RoundTripper interface requires that you copy requests before modifying them. Other than that, the sky is the limit.
-
+### Write your own BodyGetter or Config
+### Write your own validators/handlers as a ResponseHandler
 ### Create and use custom transports
 
+You can do almost anything by writing a `requests.RoundTripFunc`. Remember that the `http.RoundTripper` interface requires that you copy requests before modifying them. Other than that, the sky is the limit.
+
+- Validate certificates
+
+### Always set Content-Length
 Ensure that a request has a fixed Content-Length for the server by writing body to buffer before sending.
 
 ```go
@@ -109,6 +123,33 @@ err := requests.
 	URL("http://example.com").
 	BodyReader(MyXMLReader()).
 	Transport(BufferedBodyTransport).
+	ToString(&s).
+	Fetch(ctx)
+```
+
+### Basic rate limiting
+
+```go
+ctx := context.Background()
+cancelled := errors.New("context was cancelled")
+l := rate.NewLimiter(15.0/60, 15)
+func RateLimitTransport(rt http.RoundTripper) http.RoundTripper {
+	if rt == nil {
+		rt = http.DefaultTransport
+	}
+	return requests.RoundTripFunc(func(req *http.Request) (res *http.Response, err error) {
+		if err := l.Wait(ctx); err != nil {
+			return nil, cancelled
+		}
+
+		return rt.RoundTrip(req)
+	})
+}
+
+var s string
+err := requests.
+	URL("http://example.com").
+	Transport(RateLimitTransport(nil)).
 	ToString(&s).
 	Fetch(ctx)
 ```

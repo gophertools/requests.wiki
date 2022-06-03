@@ -92,7 +92,7 @@ You can do almost anything by writing a `requests.RoundTripFunc`. Remember that 
 
 - Validate certificates
 
-### Always set Content-Length
+#### Always set Content-Length
 Ensure that a request has a fixed Content-Length for the server by writing body to buffer before sending.
 
 ```go
@@ -127,7 +127,7 @@ err := requests.
 	Fetch(ctx)
 ```
 
-### Basic rate limiting
+#### Basic rate limiting
 
 ```go
 ctx := context.Background()

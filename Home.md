@@ -85,12 +85,40 @@ err := requests.
 ## Advanced techniques
 
 ### Write your own BodyGetter or Config
+TODO
+
 ### Write your own validators/handlers as a ResponseHandler
+TODO
+
 ### Create and use custom transports
 
 You can do almost anything by writing a `requests.RoundTripFunc`. Remember that the `http.RoundTripper` interface requires that you copy requests before modifying them. Other than that, the sky is the limit.
 
-- Validate certificates
+#### Validate certificates
+
+TODO
+
+#### Non-canonical header capitalization
+
+By default, requests uses the canonical form for all headers. The HTTP protocol is specified to be case insensitive. However, certain non-compliant servers may require you to use a non-canonical capitalization for a header. This can be done by using a custom transport to modify the headers before they are sent.
+
+```go
+basetransport  := http.DefaultTransport
+lowercaseHeaders := requests.RoundTripFunc(func(req *http.Request) (res *http.Response, err error) {
+	// Custom transports should clone a request before modifying it
+	req2 := *req
+	req2.Header = make(http.Header, len(req.Header))
+	for k, v := range req.Header {
+		// Make each header key in the clone request lowercase
+		req2.Header[strings.ToLower(k)] = v
+	}
+	// Send clone request using the real transport
+	return basetransport.RoundTrip(&req2)
+})
+rb := requests.
+	URL("https://example.com").
+	Transport(lowercaseHeaders)
+```
 
 #### Always set Content-Length
 Ensure that a request has a fixed Content-Length for the server by writing body to buffer before sending.

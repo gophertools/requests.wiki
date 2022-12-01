@@ -194,7 +194,7 @@ cl := httpretry.NewDefaultClient()
 var s string
 err := requests.
 	URL("http://example.com/flakey").
-	Transport(cl).
+	Client(cl).
 	ToString(&s).
 	Fetch(ctx)
 ```

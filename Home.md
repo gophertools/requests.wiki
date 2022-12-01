@@ -181,3 +181,20 @@ err := requests.
 	ToString(&s).
 	Fetch(ctx)
 ```
+
+#### Retries
+
+For automatic retries, use a standard library compatible transport, such as [github.com/ybbus/httpretry](https://github.com/ybbus/httpretry):
+
+```go
+// import "github.com/ybbus/httpretry"
+
+cl := httpretry.NewDefaultClient()
+
+var s string
+err := requests.
+	URL("http://example.com/flakey").
+	Transport(cl).
+	ToString(&s).
+	Fetch(ctx)
+```

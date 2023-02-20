@@ -94,6 +94,8 @@ TODO
 
 You can do almost anything by writing a `requests.RoundTripFunc`. Remember that the `http.RoundTripper` interface requires that you copy requests before modifying them. Other than that, the sky is the limit.
 
+See https://pkg.go.dev/github.com/philippta/trip for some examples of custom transports that are compatible with `http.RoundTripper`.
+
 #### Validate certificates
 By setting `tls.Config.RootCAs` to an `x509.CertPool` that you have created, you can ensure that your `http.Transport` will only connect to the servers you have authorized.
 

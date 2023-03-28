@@ -204,7 +204,7 @@ err := requests.
 
 #### Retries
 
-For automatic retries, use a standard library compatible transport, such as [github.com/ybbus/httpretry](https://github.com/ybbus/httpretry):
+For automatic retries, use a standard library compatible transport, such as [github.com/ybbus/httpretry](https://github.com/ybbus/httpretry) or [github.com/PuerkitoBio/rehttp](https://github.com/PuerkitoBio/rehttp):
 
 ```go
 // import "github.com/ybbus/httpretry"

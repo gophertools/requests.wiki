@@ -97,14 +97,19 @@ Write a ResponseHandler that outputs a progress bar for downloads using [schollz
 ```go
 func withProgbar(dstFile string) requests.ResponseHandler {
 	return func(res *http.Response) error {
-		dir, file := filepath.Split(dstFile)
-		_ = os.MkdirAll(dir, 0644)
+		absFile, err := filepath.Abs(dstFile)
+		if err != nil {
+			return err
+		}
+		dir, file := filepath.Split(absFile)
+		_ = os.MkdirAll(dir, 0744)
 
-		tmpFile, err := os.CreateTemp("", file)
+		tmpFile, err := os.CreateTemp(dir, ".*."+file)
 		if err != nil {
 			return err
 		}
 		defer os.Remove(tmpFile.Name())
+		defer tmpFile.Close()
 
 		fmt.Println("downloading to", tmpFile.Name())
 
@@ -118,13 +123,15 @@ func withProgbar(dstFile string) requests.ResponseHandler {
 		); err != nil {
 			return err
 		}
-		fmt.Println("download succeeded")
-		if err = os.Rename(tmpFile.Name(), dstFile); err != nil {
+		if err = tmpFile.Close(); err != nil {
 			return err
 		}
-		fmt.Println("moved to", dstFile)
+		fmt.Println("download succeeded")
+		if err = os.Rename(tmpFile.Name(), absFile); err != nil {
+			return err
+		}
+		fmt.Println("moved to", absFile)
 		return nil
-	}
 }
 ```
 

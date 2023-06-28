@@ -88,7 +88,45 @@ err := requests.
 TODO
 
 ### Write your own validators/handlers as a ResponseHandler
-TODO
+More examples TODO
+
+#### Create a progress bar handler
+
+Write a ResponseHandler that outputs a progress bar for downloads using [schollz/progressbar](https://godoc.org/github.com/schollz/progressbar/v3):
+
+```go
+func withProgbar(dstFile string) requests.ResponseHandler {
+	return func(res *http.Response) error {
+		dir, file := filepath.Split(dstFile)
+		_ = os.MkdirAll(dir, 0644)
+
+		tmpFile, err := os.CreateTemp("", file)
+		if err != nil {
+			return err
+		}
+		defer os.Remove(tmpFile.Name())
+
+		fmt.Println("downloading to", tmpFile.Name())
+
+		bar := progressbar.DefaultBytes(
+			res.ContentLength,
+			fmt.Sprintf("downloading %s", file),
+		)
+		if _, err = io.Copy(
+			io.MultiWriter(bar, tmpFile),
+			res.Body,
+		); err != nil {
+			return err
+		}
+		fmt.Println("download succeeded")
+		if err = os.Rename(tmpFile.Name(), dstFile); err != nil {
+			return err
+		}
+		fmt.Println("moved to", dstFile)
+		return nil
+	}
+}
+```
 
 ### Create and use custom transports
 
